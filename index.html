@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=connectplay1" />
+  <link rel="stylesheet" href="styles.css?v=aboutexp1" />
   <style>
     .section-nav {
       background: transparent !important;
@@ -49,41 +49,63 @@
 
     <section class="about-screen" id="about">
       <div class="about">
-        <h2>About me</h2>
+        <div class="about-heading">
+          <p class="about-kicker">Profile</p>
+          <h2>About me</h2>
+        </div>
         <div class="about-copy">
           <p class="lede">
             I’m an engineer by education, a problem-solver by instinct,
             and an entrepreneur at heart.
           </p>
           <p>
-            An IIT Kharagpur graduate, I’ve explored the worlds of
-            data engineering, product development, fintech and
-            startups. I like connecting the dots between technology
-            and business, turning complex problems into practical
-            solutions and interesting ideas into things that work.
+            An IIT Kharagpur graduate, I’ve explored data engineering,
+            product development, fintech and startups. I like connecting
+            the dots between technology and business — turning complex
+            problems into practical solutions, and interesting ideas into
+            things that work.
           </p>
         </div>
         <blockquote>
-          “Here to build things that matter, asking better questions, and never settling for the obvious”
+          <span class="about-quote-mark" aria-hidden="true">“</span>
+          <p>
+            Here to build things that matter, asking better questions,
+            and never settling for the obvious.
+          </p>
         </blockquote>
       </div>
-      <div class="photo-break" style="--break: url('assets/divider-desk.jpg')" role="img" aria-label="Working at a desk with coffee and a notebook"></div>
+      <div
+        class="photo-break"
+        style="--break: url('assets/divider-desk.jpg')"
+        role="img"
+        aria-label="Working at a desk with coffee and a notebook"
+      ></div>
     </section>
 
     <section class="experience" id="experience">
-      <h2>Work Experience</h2>
+      <header class="experience-head">
+        <p class="experience-kicker">Career</p>
+        <h2>Work Experience</h2>
+        <p class="experience-lede">
+          Roles across fintech, startups, payments and healthtech —
+          building systems, products and teams.
+        </p>
+      </header>
 
       <article class="exp-card reveal">
         <div class="exp-body">
-          <h3>PayU <span>| Associate Data Engineer</span></h3>
+          <div class="exp-top">
+            <h3>PayU</h3>
+            <p class="exp-role">Associate Data Engineer</p>
+          </div>
           <p class="exp-copy">
             Working at the intersection of data engineering and fintech,
             building scalable data workflows and automation systems.
             Migrated workflows across serverless and application clusters
-            to optimize compute costs. Developed observability dags for
+            to optimize compute costs. Developed observability DAGs for
             query intelligence, KPI analytics and cluster performance,
-            automated Amazon MSK Kafka pipelines for onboarding
-            databases and tables
+            and automated Amazon MSK Kafka pipelines for onboarding
+            databases and tables.
           </p>
           <p class="exp-place">Gurgaon, India · June 2025 – Present</p>
         </div>
@@ -94,14 +116,17 @@
 
       <article class="exp-card reverse reveal">
         <div class="exp-body">
-          <h3>Datsol Solutions <span>| Co-founder</span></h3>
+          <div class="exp-top">
+            <h3>Datsol Solutions</h3>
+            <p class="exp-role">Co-founder</p>
+          </div>
           <p class="exp-copy">
-            Co-founded student-led startup translating ideas into
-            viable products. Spearheaded development and
-            stakeholder relationships, securing projects worth ₹14.93
-            lakh across 15+ engagements. Supported two client
-            ventures in securing early-stage funding. Raised ₹35 lakh in
-            seed funding for Dhwani AI
+            Co-founded a student-led startup translating ideas into
+            viable products. Led development and stakeholder
+            relationships, securing projects worth ₹14.93 lakh across
+            15+ engagements. Supported two client ventures in securing
+            early-stage funding, and raised ₹35 lakh in seed funding for
+            Dhwani AI.
           </p>
           <p class="exp-place">IIT KGP · Jan 2024 – May 2025</p>
         </div>
@@ -112,14 +137,16 @@
 
       <article class="exp-card reveal">
         <div class="exp-body">
-          <h3>Mastercard <span>| Product Development Intern</span></h3>
+          <div class="exp-top">
+            <h3>Mastercard</h3>
+            <p class="exp-role">Product Development Intern</p>
+          </div>
           <p class="exp-copy">
-            Contributed to payment security and fraud
-            intelligence initiatives, delivering a chargeback alert
-            dashboard to improve operational visibility and
-            insights. Also contributed to a patented fraud
-            detection module focused on strengthening fraud
-            identification capabilities
+            Contributed to payment security and fraud intelligence
+            initiatives, delivering a chargeback alert dashboard to
+            improve operational visibility. Also contributed to a
+            patented fraud detection module focused on strengthening
+            fraud identification capabilities.
           </p>
           <p class="exp-place">Pune, India · May 2024 – July 2024</p>
         </div>
@@ -130,7 +157,10 @@
 
       <article class="exp-card reverse reveal">
         <div class="exp-body">
-          <h3>EVVA Health <span>| Technical Product Manager</span></h3>
+          <div class="exp-top">
+            <h3>EVVA Health</h3>
+            <p class="exp-role">Technical Product Manager</p>
+          </div>
           <p class="exp-copy">
             Worked on technology research and product architecture for
             an AI-powered healthcare assistant. Analysed 200+ patents
@@ -370,7 +400,7 @@
     </button>
   </div>
 
-  <script src="main.js?v=connectplay1"></script>
+  <script src="main.js?v=aboutexp1"></script>
   <script src="viewer.js?v=7"></script>
 </body>
 </html>
