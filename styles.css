@@ -800,11 +800,13 @@ img {
 .connect::before {
   content: "";
   position: absolute;
-  inset: -24px;
-  z-index: -1;
+  inset: -36px;
+  z-index: -2;
   background: var(--connect, none) center / cover no-repeat;
   filter: blur(3px) brightness(0.55) saturate(0.85);
-  transform: scale(1.04);
+  transform: scale(1.08) translate3d(calc((50% - var(--mx)) * 0.04), calc((40% - var(--my)) * 0.04), 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .connect::after {
@@ -818,6 +820,30 @@ img {
     rgba(0, 0, 0, 0.55) 42%,
     rgba(0, 0, 0, 0.42) 100%
   );
+  pointer-events: none;
+}
+
+.connect-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(249, 249, 224, 0.16) 0%,
+    rgba(206, 141, 81, 0.08) 28%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.connect.is-inview .connect-glow {
+  opacity: 1;
+}
+
+.connect.is-active .connect-glow {
+  opacity: 1;
 }
 
 .connect-inner {
@@ -845,6 +871,12 @@ img {
   line-height: 1.12;
   letter-spacing: -0.015em;
   color: #f9f9e0;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.28);
+  transition: text-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.connect.is-active .connect-copy h2 {
+  text-shadow: 0 14px 48px rgba(0, 0, 0, 0.35);
 }
 
 .connect-note {
@@ -867,10 +899,16 @@ img {
 .connect-note,
 .connect .site-footer {
   opacity: 0;
-  transform: translateY(18px);
   transition:
     opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+}
+
+.connect-copy,
+.connect-note,
+.connect .site-footer {
+  transform: translateY(18px);
 }
 
 .connect.is-inview .connect-copy,
@@ -878,11 +916,18 @@ img {
 .connect.is-inview .connect-note,
 .connect.is-inview .site-footer {
   opacity: 1;
+}
+
+.connect.is-inview .connect-copy,
+.connect.is-inview .connect-note,
+.connect.is-inview .site-footer {
   transform: translateY(0);
 }
 
 .connect.is-inview .contact-form {
   transition-delay: 0.1s;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+    translateY(0);
 }
 
 .connect.is-inview .connect-note {
@@ -895,6 +940,7 @@ img {
 
 .contact-form {
   position: relative;
+  z-index: 1;
   display: grid;
   align-content: center;
   align-self: center;
@@ -907,7 +953,14 @@ img {
   border-radius: 1.15rem;
   color: #1a1a1a;
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
-  transition: box-shadow 0.35s ease, transform 0.35s ease;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+    translateY(18px);
+  transform-style: preserve-3d;
+}
+
+.contact-form:hover,
+.contact-form:focus-within {
+  box-shadow: 0 28px 56px rgba(0, 0, 0, 0.42);
 }
 
 .contact-fields {
@@ -953,6 +1006,31 @@ img {
   transform: translateY(0);
 }
 
+.contact-success-mark {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(206, 141, 81, 0.18);
+  color: #ce8d51;
+  transform: scale(0.72);
+  opacity: 0;
+}
+
+.contact-form.is-sent .contact-success-mark {
+  animation: contact-mark-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+.contact-success-mark::before {
+  content: "";
+  width: 0.72rem;
+  height: 0.4rem;
+  border-left: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
 .contact-success p {
   margin: 0;
   font-family: var(--serif);
@@ -972,15 +1050,22 @@ img {
   text-decoration: underline;
   text-underline-offset: 0.18em;
   cursor: pointer;
+  transition: color 0.25s ease, transform 0.25s ease;
 }
 
 .contact-again:hover {
   color: #ce8d51;
+  transform: translateY(-1px);
 }
 
-.contact-fields label {
+.contact-field {
   display: block;
   margin: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-field:focus-within {
+  transform: translateY(-2px);
 }
 
 .sr-only {
@@ -1008,18 +1093,42 @@ img {
   text-transform: none;
   letter-spacing: normal;
   font-weight: 400;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .contact-fields input::placeholder,
 .contact-fields textarea::placeholder {
   color: #2a2a2a;
   opacity: 0.85;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.contact-fields input:hover,
+.contact-fields textarea:hover {
+  border-color: rgba(30, 24, 16, 0.78);
 }
 
 .contact-fields input:focus,
 .contact-fields textarea:focus {
-  outline: 2px solid rgba(206, 141, 81, 0.55);
-  outline-offset: 1px;
+  outline: none;
+  border-color: #ce8d51;
+  background: #f7f2dc;
+  box-shadow: 0 0 0 3px rgba(206, 141, 81, 0.22);
+}
+
+.contact-fields input:focus::placeholder,
+.contact-fields textarea:focus::placeholder {
+  opacity: 0.45;
+  transform: translateX(2px);
+}
+
+.contact-field.is-filled input,
+.contact-field.is-filled textarea {
+  border-color: rgba(206, 141, 81, 0.7);
+  background: #f5efd8;
 }
 
 .contact-fields textarea {
@@ -1027,7 +1136,9 @@ img {
   resize: vertical;
 }
 
-.contact-fields button[type="submit"] {
+.contact-send {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   margin-top: 0.15rem;
   padding: 0.85rem 1.4rem;
@@ -1039,12 +1150,62 @@ img {
   font-size: 1.2rem;
   font-weight: 600;
   cursor: pointer;
-  transition: filter 0.2s ease, transform 0.2s ease;
+  transition:
+    filter 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
-.contact-fields button[type="submit"]:hover {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+.contact-send::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 45%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+}
+
+.contact-send:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(120, 72, 28, 0.28);
+}
+
+.contact-send:hover::before {
+  transform: translateX(120%);
+}
+
+.contact-send:active {
+  transform: translateY(0);
+  filter: brightness(0.98);
+}
+
+.contact-send:disabled {
+  cursor: wait;
+  filter: saturate(0.85);
+  transform: none;
+  box-shadow: none;
+}
+
+.contact-send-label {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes contact-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .site-footer {
@@ -1066,8 +1227,22 @@ img {
 }
 
 .site-footer a {
+  position: relative;
   color: #f9f9e0;
-  transition: color 0.25s ease, opacity 0.25s ease;
+  transition: color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+}
+
+.site-footer a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-footer a:last-child {
@@ -1076,6 +1251,11 @@ img {
 
 .site-footer a:hover {
   color: #fff;
+  transform: translateY(-1px);
+}
+
+.site-footer a:hover::after {
+  transform: scaleX(1);
 }
 
 .section-nav {
@@ -1350,6 +1530,25 @@ img {
   transform: translateY(0);
 }
 
+@media (hover: none), (pointer: coarse) {
+  .connect::before {
+    transform: scale(1.06);
+  }
+
+  .connect-glow {
+    display: none;
+  }
+
+  .contact-form,
+  .connect.is-inview .contact-form {
+    transform: none;
+  }
+
+  .connect.is-inview .contact-form {
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1385,9 +1584,20 @@ img {
     transition: none;
   }
 
+  .connect::before,
+  .connect-glow,
+  .contact-field,
   .contact-fields,
   .contact-success,
+  .contact-send,
+  .contact-send::before,
   .section-nav-label {
     transition: none;
+    animation: none;
+    transform: none;
+  }
+
+  .connect-glow {
+    display: none;
   }
 }

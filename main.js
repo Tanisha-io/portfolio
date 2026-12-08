@@ -298,14 +298,37 @@ const contactAgain = document.getElementById("contact-again");
 
 if (contactCard && contactForm && contactSuccess) {
   const submitBtn = contactForm.querySelector('button[type="submit"]');
+  const submitLabel = submitBtn && submitBtn.querySelector(".contact-send-label");
+
+  const setSubmitLabel = (text) => {
+    if (submitLabel) submitLabel.textContent = text;
+    else if (submitBtn) submitBtn.textContent = text;
+  };
+
+  const syncFilledState = (field) => {
+    const control = field.querySelector("input, textarea");
+    if (!control) return;
+    field.classList.toggle("is-filled", Boolean(control.value.trim()));
+  };
+
+  contactForm.querySelectorAll(".contact-field").forEach((field) => {
+    const control = field.querySelector("input, textarea");
+    if (!control) return;
+    syncFilledState(field);
+    control.addEventListener("input", () => syncFilledState(field));
+    control.addEventListener("blur", () => syncFilledState(field));
+  });
 
   const showFields = () => {
     contactCard.classList.remove("is-sent");
     contactSuccess.hidden = true;
     contactForm.reset();
+    contactForm.querySelectorAll(".contact-field").forEach((field) => {
+      field.classList.remove("is-filled");
+    });
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Send";
+      setSubmitLabel("Send");
     }
     const firstField = contactForm.querySelector("input, textarea");
     if (firstField) firstField.focus();
@@ -315,9 +338,12 @@ if (contactCard && contactForm && contactSuccess) {
     contactCard.classList.add("is-sent");
     contactSuccess.hidden = false;
     contactForm.reset();
+    contactForm.querySelectorAll(".contact-field").forEach((field) => {
+      field.classList.remove("is-filled");
+    });
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Send";
+      setSubmitLabel("Send");
     }
   };
 
@@ -325,7 +351,7 @@ if (contactCard && contactForm && contactSuccess) {
     event.preventDefault();
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.textContent = "Sending…";
+      setSubmitLabel("Sending…");
     }
 
     const body = new FormData(contactForm);
@@ -343,4 +369,76 @@ if (contactCard && contactForm && contactSuccess) {
       showFields();
     });
   }
+}
+
+if (connectScreen && !reduceMotion) {
+  let frame = 0;
+  let targetX = 50;
+  let targetY = 40;
+  let currentX = 50;
+  let currentY = 40;
+  let tiltX = 0;
+  let tiltY = 0;
+  let targetTiltX = 0;
+  let targetTiltY = 0;
+
+  const renderPointer = () => {
+    currentX += (targetX - currentX) * 0.12;
+    currentY += (targetY - currentY) * 0.12;
+    tiltX += (targetTiltX - tiltX) * 0.14;
+    tiltY += (targetTiltY - tiltY) * 0.14;
+    connectScreen.style.setProperty("--mx", `${currentX.toFixed(2)}%`);
+    connectScreen.style.setProperty("--my", `${currentY.toFixed(2)}%`);
+    connectScreen.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+    connectScreen.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+    frame = window.requestAnimationFrame(renderPointer);
+  };
+
+  const onPointerMove = (event) => {
+    const rect = connectScreen.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = ((event.clientX - rect.left) / rect.width) * 100;
+    const py = ((event.clientY - rect.top) / rect.height) * 100;
+    targetX = Math.min(100, Math.max(0, px));
+    targetY = Math.min(100, Math.max(0, py));
+
+    if (contactCard) {
+      const cardRect = contactCard.getBoundingClientRect();
+      const cx = (event.clientX - (cardRect.left + cardRect.width / 2)) / cardRect.width;
+      const cy = (event.clientY - (cardRect.top + cardRect.height / 2)) / cardRect.height;
+      targetTiltY = Math.max(-6, Math.min(6, cx * 7));
+      targetTiltX = Math.max(-5, Math.min(5, -cy * 6));
+    }
+  };
+
+  const resetPointer = () => {
+    targetX = 50;
+    targetY = 40;
+    targetTiltX = 0;
+    targetTiltY = 0;
+    connectScreen.classList.remove("is-active");
+  };
+
+  connectScreen.addEventListener("pointerenter", () => {
+    connectScreen.classList.add("is-active");
+    if (!frame) frame = window.requestAnimationFrame(renderPointer);
+  });
+  connectScreen.addEventListener("pointermove", onPointerMove, { passive: true });
+  connectScreen.addEventListener("pointerleave", resetPointer);
+
+  const connectViewIo = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          if (!frame) frame = window.requestAnimationFrame(renderPointer);
+        } else {
+          window.cancelAnimationFrame(frame);
+          frame = 0;
+          resetPointer();
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  connectViewIo.observe(connectScreen);
 }
