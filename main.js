@@ -55,7 +55,100 @@ if (aboutScreen) {
       { threshold: 0.12, rootMargin: "0px 0px -4% 0px" }
     );
     aboutIo.observe(aboutScreen);
+
+    let aboutFrame = 0;
+    let aboutTargetX = 50;
+    let aboutTargetY = 50;
+    let aboutCurrentX = 50;
+    let aboutCurrentY = 50;
+
+    const renderAboutPointer = () => {
+      aboutCurrentX += (aboutTargetX - aboutCurrentX) * 0.12;
+      aboutCurrentY += (aboutTargetY - aboutCurrentY) * 0.12;
+      aboutScreen.style.setProperty("--ax", `${aboutCurrentX.toFixed(2)}%`);
+      aboutScreen.style.setProperty("--ay", `${aboutCurrentY.toFixed(2)}%`);
+      aboutFrame = window.requestAnimationFrame(renderAboutPointer);
+    };
+
+    aboutScreen.addEventListener("pointerenter", () => {
+      aboutScreen.classList.add("is-active");
+      if (!aboutFrame) aboutFrame = window.requestAnimationFrame(renderAboutPointer);
+    });
+
+    aboutScreen.addEventListener(
+      "pointermove",
+      (event) => {
+        const rect = aboutScreen.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        aboutTargetX = Math.min(
+          100,
+          Math.max(0, ((event.clientX - rect.left) / rect.width) * 100)
+        );
+        aboutTargetY = Math.min(
+          100,
+          Math.max(0, ((event.clientY - rect.top) / rect.height) * 100)
+        );
+      },
+      { passive: true }
+    );
+
+    aboutScreen.addEventListener("pointerleave", () => {
+      aboutScreen.classList.remove("is-active");
+      aboutTargetX = 50;
+      aboutTargetY = 50;
+    });
   }
+}
+
+const expCards = document.querySelectorAll(".exp-card");
+if (expCards.length && !reduceMotion) {
+  expCards.forEach((card) => {
+    let frame = 0;
+    let targetX = 50;
+    let targetY = 50;
+    let currentX = 50;
+    let currentY = 50;
+
+    const render = () => {
+      currentX += (targetX - currentX) * 0.16;
+      currentY += (targetY - currentY) * 0.16;
+      card.style.setProperty("--ex", `${currentX.toFixed(2)}%`);
+      card.style.setProperty("--ey", `${currentY.toFixed(2)}%`);
+      frame = window.requestAnimationFrame(render);
+    };
+
+    card.addEventListener("pointerenter", () => {
+      if (!frame) frame = window.requestAnimationFrame(render);
+    });
+
+    card.addEventListener(
+      "pointermove",
+      (event) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        targetX = Math.min(
+          100,
+          Math.max(0, ((event.clientX - rect.left) / rect.width) * 100)
+        );
+        targetY = Math.min(
+          100,
+          Math.max(0, ((event.clientY - rect.top) / rect.height) * 100)
+        );
+      },
+      { passive: true }
+    );
+
+    card.addEventListener("pointerleave", () => {
+      targetX = 50;
+      targetY = 50;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      currentX = 50;
+      currentY = 50;
+      card.style.setProperty("--ex", "50%");
+      card.style.setProperty("--ey", "50%");
+    });
+  });
 }
 
 const connectScreen = document.getElementById("connect");
