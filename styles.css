@@ -71,6 +71,7 @@ img {
   font-weight: 500;
   letter-spacing: 0.02em;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  transition: color 0.25s ease, opacity 0.25s ease;
 }
 
 .site-nav a:hover {
@@ -271,7 +272,7 @@ img {
 }
 
 #connect {
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 0;
 }
 
 .about h2 {
@@ -791,6 +792,9 @@ img {
   color: #f9f9e0;
   background: #14110e;
   overflow: hidden;
+  scroll-margin-top: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .connect::before {
@@ -858,7 +862,39 @@ img {
   color: rgba(249, 249, 224, 0.92);
 }
 
+.connect-copy,
+.contact-form,
+.connect-note,
+.connect .site-footer {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.connect.is-inview .connect-copy,
+.connect.is-inview .contact-form,
+.connect.is-inview .connect-note,
+.connect.is-inview .site-footer {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.connect.is-inview .contact-form {
+  transition-delay: 0.1s;
+}
+
+.connect.is-inview .connect-note {
+  transition-delay: 0.2s;
+}
+
+.connect.is-inview .site-footer {
+  transition-delay: 0.28s;
+}
+
 .contact-form {
+  position: relative;
   display: grid;
   align-content: center;
   align-self: center;
@@ -871,15 +907,24 @@ img {
   border-radius: 1.15rem;
   color: #1a1a1a;
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.35s ease, transform 0.35s ease;
 }
 
 .contact-fields {
   display: grid;
   gap: 0.95rem;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
 }
 
 .contact-form.is-sent .contact-fields {
-  display: none;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  visibility: hidden;
+  position: absolute;
+  inset: 1.5rem 1.45rem auto;
 }
 
 .contact-success {
@@ -887,6 +932,11 @@ img {
   padding: 1.75rem 0.5rem 1.25rem;
   text-align: center;
   color: #1a120e;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
 }
 
 .contact-success[hidden] {
@@ -897,6 +947,10 @@ img {
   display: grid;
   gap: 1rem;
   justify-items: center;
+  min-height: 12rem;
+  place-content: center;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .contact-success p {
@@ -1013,6 +1067,7 @@ img {
 
 .site-footer a {
   color: #f9f9e0;
+  transition: color 0.25s ease, opacity 0.25s ease;
 }
 
 .site-footer a:last-child {
@@ -1104,6 +1159,7 @@ img {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--tan-deep);
+  transition: opacity 0.28s ease;
 }
 
 .section-nav-label {
@@ -1114,6 +1170,12 @@ img {
   line-height: 1.15;
   letter-spacing: 0.01em;
   color: var(--cream);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.section-nav-label.is-swapping {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 @keyframes section-nav-pulse {
@@ -1313,9 +1375,19 @@ img {
   .about-screen .about-copy,
   .about-screen .about blockquote,
   .about-screen .photo-break,
+  .connect-copy,
+  .contact-form,
+  .connect-note,
+  .connect .site-footer,
   .reveal {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+
+  .contact-fields,
+  .contact-success,
+  .section-nav-label {
     transition: none;
   }
 }

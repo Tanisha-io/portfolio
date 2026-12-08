@@ -58,6 +58,32 @@ if (aboutScreen) {
   }
 }
 
+const connectScreen = document.getElementById("connect");
+if (connectScreen) {
+  const revealConnect = () => connectScreen.classList.add("is-inview");
+  if (reduceMotion || location.hash === "#connect") {
+    revealConnect();
+  } else {
+    const connectIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          revealConnect();
+          connectIo.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.18, rootMargin: "0px 0px -6% 0px" }
+    );
+    connectIo.observe(connectScreen);
+  }
+
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#connect") {
+      window.setTimeout(revealConnect, reduceMotion ? 0 : 220);
+    }
+  });
+}
+
 document.querySelectorAll("[data-hscroll]").forEach((scroller) => {
   const track = scroller.querySelector(".h-track");
   if (!track) return;
@@ -212,12 +238,26 @@ const updateSectionNav = () => {
   const nextIndex = Math.min(activeSection + 1, sections.length - 1);
   const atEnd = activeSection >= sections.length - 1;
   const kicker = document.querySelector(".section-nav-kicker");
-  if (sectionLabel) {
-    sectionLabel.textContent = atEnd
-      ? "Intro"
-      : sectionLabels[sections[nextIndex].id] || "Next";
+  const nextLabel = atEnd
+    ? "Intro"
+    : sectionLabels[sections[nextIndex].id] || "Next";
+  const nextKicker = atEnd ? "Back" : "Next";
+
+  if (sectionLabel && sectionLabel.textContent !== nextLabel) {
+    if (reduceMotion) {
+      sectionLabel.textContent = nextLabel;
+    } else {
+      sectionLabel.classList.add("is-swapping");
+      window.setTimeout(() => {
+        sectionLabel.textContent = nextLabel;
+        sectionLabel.classList.remove("is-swapping");
+      }, 160);
+    }
+  } else if (sectionLabel) {
+    sectionLabel.textContent = nextLabel;
   }
-  if (kicker) kicker.textContent = atEnd ? "Back" : "Next";
+
+  if (kicker) kicker.textContent = nextKicker;
   if (prevBtn) prevBtn.disabled = activeSection <= 0;
   if (nextBtn) {
     nextBtn.disabled = false;
