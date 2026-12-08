@@ -459,17 +459,33 @@ img {
   padding: clamp(3.25rem, 6.5vw, 5rem) clamp(1.25rem, 4vw, 2.5rem) 4.25rem;
   background: #050505;
   color: #fff;
+  scroll-margin-top: 0;
 }
 
 .experience-head {
   max-width: 38rem;
   margin: 0 auto 2.35rem;
   text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.experience.is-inview .experience-head {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .experience-head .experience-kicker {
   margin-bottom: 0.55rem;
   color: var(--tan);
+  transition: letter-spacing 0.35s ease, color 0.3s ease;
+}
+
+.experience.is-inview .experience-kicker {
+  letter-spacing: 0.18em;
 }
 
 .experience > h2,
@@ -492,6 +508,26 @@ img {
   color: rgba(243, 239, 230, 0.72);
   font-size: 0.95rem;
   line-height: 1.55;
+}
+
+.experience .exp-card.reveal {
+  --reveal-delay: 0ms;
+}
+
+.experience.is-inview .exp-card.reveal:nth-of-type(1) {
+  transition-delay: 0.08s;
+}
+
+.experience.is-inview .exp-card.reveal:nth-of-type(2) {
+  transition-delay: 0.16s;
+}
+
+.experience.is-inview .exp-card.reveal:nth-of-type(3) {
+  transition-delay: 0.24s;
+}
+
+.experience.is-inview .exp-card.reveal:nth-of-type(4) {
+  transition-delay: 0.32s;
 }
 
 .exp-card {
@@ -685,7 +721,8 @@ img {
 
 .exp-card:hover .exp-media img.exp-fit-height,
 .exp-card:focus-within .exp-media img.exp-fit-height {
-  transform: translateX(-50%) scale(1.08);
+  transform: translateX(-50%) scale(1.08)
+    translate3d(calc((50% - var(--ex)) * 0.04), calc((50% - var(--ey)) * 0.04), 0);
 }
 
 .exp-media img.exp-fit-wide {
@@ -695,22 +732,10 @@ img {
   object-position: center;
 }
 
-.exp-media img.exp-fit-height {
-  width: auto;
-  max-width: none;
-  height: 100%;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  object-fit: cover;
-  object-position: center;
-}
-
-.exp-media img.exp-fit-wide {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+.exp-card:hover .exp-media img.exp-fit-wide,
+.exp-card:focus-within .exp-media img.exp-fit-wide {
+  transform: scale(1.08)
+    translate3d(calc((50% - var(--ex)) * 0.04), calc((50% - var(--ey)) * 0.04), 0);
 }
 
 .placeholder,
@@ -1892,6 +1917,7 @@ img {
   .about-screen .about-copy,
   .about-screen .about blockquote,
   .about-screen .photo-break,
+  .experience-head,
   .connect-copy,
   .contact-form,
   .connect-note,

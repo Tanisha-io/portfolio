@@ -17,7 +17,9 @@ if (toggle && nav) {
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const revealEls = document.querySelectorAll(".reveal");
+const revealEls = [...document.querySelectorAll(".reveal")].filter(
+  (el) => !el.closest("#experience")
+);
 if (revealEls.length) {
   if (reduceMotion) {
     revealEls.forEach((el) => el.classList.add("is-visible"));
@@ -41,38 +43,64 @@ if (revealEls.length) {
 
 const aboutScreen = document.getElementById("about");
 if (aboutScreen) {
-  if (reduceMotion) {
-    aboutScreen.classList.add("is-inview");
+  const revealAbout = () => aboutScreen.classList.add("is-inview");
+
+  if (reduceMotion || location.hash === "#about") {
+    revealAbout();
   } else {
     const aboutIo = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          aboutScreen.classList.add("is-inview");
+          revealAbout();
           aboutIo.unobserve(entry.target);
         });
       },
       { threshold: 0.12, rootMargin: "0px 0px -4% 0px" }
     );
     aboutIo.observe(aboutScreen);
+  }
 
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#about") {
+      window.setTimeout(revealAbout, reduceMotion ? 0 : 180);
+    }
+  });
+
+  if (!reduceMotion) {
     let aboutFrame = 0;
     let aboutTargetX = 50;
     let aboutTargetY = 50;
     let aboutCurrentX = 50;
     let aboutCurrentY = 50;
+    let aboutTracking = false;
 
     const renderAboutPointer = () => {
       aboutCurrentX += (aboutTargetX - aboutCurrentX) * 0.12;
       aboutCurrentY += (aboutTargetY - aboutCurrentY) * 0.12;
       aboutScreen.style.setProperty("--ax", `${aboutCurrentX.toFixed(2)}%`);
       aboutScreen.style.setProperty("--ay", `${aboutCurrentY.toFixed(2)}%`);
+
+      const settled =
+        !aboutTracking &&
+        Math.abs(aboutCurrentX - aboutTargetX) < 0.08 &&
+        Math.abs(aboutCurrentY - aboutTargetY) < 0.08;
+
+      if (settled) {
+        aboutFrame = 0;
+        return;
+      }
       aboutFrame = window.requestAnimationFrame(renderAboutPointer);
     };
 
-    aboutScreen.addEventListener("pointerenter", () => {
-      aboutScreen.classList.add("is-active");
+    const startAboutPointer = () => {
       if (!aboutFrame) aboutFrame = window.requestAnimationFrame(renderAboutPointer);
+    };
+
+    aboutScreen.addEventListener("pointerenter", () => {
+      aboutTracking = true;
+      aboutScreen.classList.add("is-active");
+      startAboutPointer();
     });
 
     aboutScreen.addEventListener(
@@ -88,16 +116,51 @@ if (aboutScreen) {
           100,
           Math.max(0, ((event.clientY - rect.top) / rect.height) * 100)
         );
+        startAboutPointer();
       },
       { passive: true }
     );
 
     aboutScreen.addEventListener("pointerleave", () => {
+      aboutTracking = false;
       aboutScreen.classList.remove("is-active");
       aboutTargetX = 50;
       aboutTargetY = 50;
+      startAboutPointer();
     });
   }
+}
+
+const experienceSection = document.getElementById("experience");
+if (experienceSection) {
+  const revealExperience = () => {
+    experienceSection.classList.add("is-inview");
+    experienceSection.querySelectorAll(".exp-card.reveal").forEach((card) => {
+      card.classList.add("is-visible");
+    });
+  };
+
+  if (reduceMotion || location.hash === "#experience") {
+    revealExperience();
+  } else {
+    const experienceIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          revealExperience();
+          experienceIo.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+    experienceIo.observe(experienceSection);
+  }
+
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#experience") {
+      window.setTimeout(revealExperience, reduceMotion ? 0 : 180);
+    }
+  });
 }
 
 const expCards = document.querySelectorAll(".exp-card");
@@ -108,17 +171,33 @@ if (expCards.length && !reduceMotion) {
     let targetY = 50;
     let currentX = 50;
     let currentY = 50;
+    let tracking = false;
 
     const render = () => {
       currentX += (targetX - currentX) * 0.16;
       currentY += (targetY - currentY) * 0.16;
       card.style.setProperty("--ex", `${currentX.toFixed(2)}%`);
       card.style.setProperty("--ey", `${currentY.toFixed(2)}%`);
+
+      const settled =
+        !tracking &&
+        Math.abs(currentX - targetX) < 0.08 &&
+        Math.abs(currentY - targetY) < 0.08;
+
+      if (settled) {
+        frame = 0;
+        return;
+      }
       frame = window.requestAnimationFrame(render);
     };
 
-    card.addEventListener("pointerenter", () => {
+    const start = () => {
       if (!frame) frame = window.requestAnimationFrame(render);
+    };
+
+    card.addEventListener("pointerenter", () => {
+      tracking = true;
+      start();
     });
 
     card.addEventListener(
@@ -134,19 +213,16 @@ if (expCards.length && !reduceMotion) {
           100,
           Math.max(0, ((event.clientY - rect.top) / rect.height) * 100)
         );
+        start();
       },
       { passive: true }
     );
 
     card.addEventListener("pointerleave", () => {
+      tracking = false;
       targetX = 50;
       targetY = 50;
-      window.cancelAnimationFrame(frame);
-      frame = 0;
-      currentX = 50;
-      currentY = 50;
-      card.style.setProperty("--ex", "50%");
-      card.style.setProperty("--ey", "50%");
+      start();
     });
   });
 }
