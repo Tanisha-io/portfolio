@@ -224,7 +224,8 @@ img {
   scroll-margin-top: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
 }
 
 .about {
@@ -235,9 +236,13 @@ img {
   align-content: center;
   align-items: start;
   min-height: 0;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   padding: clamp(2.25rem, 5.5vh, 3.75rem) clamp(1.5rem, 6vw, 5rem) clamp(1.4rem, 3.2vh, 2.1rem);
   background: var(--white);
   color: var(--ink);
+  overflow: visible;
 }
 
 .about-heading,
@@ -280,6 +285,7 @@ img {
   gap: 0.55rem;
   align-content: start;
   padding-top: 0.2rem;
+  overflow: visible;
 }
 
 .about-kicker,
@@ -299,17 +305,23 @@ img {
 
 .about h2 {
   margin: 0;
+  padding: 0.06em 0 0.1em;
   font-family: var(--serif);
   font-size: clamp(2.7rem, 5.8vw, 3.8rem);
   font-weight: 600;
-  line-height: 0.95;
+  line-height: 1.08;
   letter-spacing: -0.025em;
+  overflow: visible;
 }
 
 .about-copy {
-  max-width: 38rem;
+  max-width: min(38rem, 100%);
+  min-width: 0;
+  width: 100%;
   justify-self: end;
   text-align: right;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .lede {
@@ -317,10 +329,11 @@ img {
   font-family: var(--serif);
   font-size: clamp(1.2rem, 2vw, 1.45rem);
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: -0.01em;
   color: #1a1a1a;
   transition: transform 0.35s ease;
+  overflow: visible;
 }
 
 .about-screen.is-active .lede {
@@ -359,11 +372,13 @@ img {
 
 .about-quote-mark {
   display: block;
-  margin-top: -0.15rem;
+  margin-top: -0.05rem;
+  padding-bottom: 0.08em;
   font-family: var(--serif);
   font-size: 2.4rem;
-  line-height: 1;
+  line-height: 1.1;
   color: var(--tan-deep);
+  overflow: visible;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
 }
 
