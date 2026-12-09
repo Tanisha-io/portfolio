@@ -224,8 +224,7 @@ img {
   scroll-margin-top: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  overflow-x: clip;
-  overflow-y: hidden;
+  overflow: visible;
 }
 
 .about {
@@ -247,7 +246,12 @@ img {
 
 .about-heading,
 .about-copy,
-.about blockquote,
+.about blockquote {
+  opacity: 0;
+  animation: about-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-play-state: paused;
+}
+
 .about-screen .photo-break {
   opacity: 0;
   transform: translateY(16px);
@@ -258,22 +262,36 @@ img {
 
 .about-screen.is-inview .about-heading,
 .about-screen.is-inview .about-copy,
-.about-screen.is-inview .about blockquote,
-.about-screen.is-inview .photo-break {
-  opacity: 1;
-  transform: translateY(0);
+.about-screen.is-inview .about blockquote {
+  opacity: 0;
+  animation-play-state: running;
+  /* Avoid leaving transform on text — it clips serif glyphs with overflow ancestors. */
+  transform: none;
 }
 
 .about-screen.is-inview .about-copy {
-  transition-delay: 0.08s;
+  animation-delay: 0.08s;
 }
 
 .about-screen.is-inview .about blockquote {
-  transition-delay: 0.16s;
+  animation-delay: 0.16s;
 }
 
 .about-screen.is-inview .photo-break {
+  opacity: 1;
+  transform: none;
   transition-delay: 0.22s;
+}
+
+@keyframes about-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 #connect {
@@ -305,23 +323,24 @@ img {
 
 .about h2 {
   margin: 0;
-  padding: 0.06em 0 0.1em;
+  padding: 0.12em 0.02em 0.18em 0;
   font-family: var(--serif);
   font-size: clamp(2.7rem, 5.8vw, 3.8rem);
   font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   overflow: visible;
 }
 
 .about-copy {
-  max-width: min(38rem, 100%);
+  max-width: min(36rem, 100%);
   min-width: 0;
   width: 100%;
   justify-self: end;
-  text-align: right;
-  overflow-wrap: anywhere;
-  word-break: normal;
+  text-align: left;
+  padding-right: 0.15rem;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 .lede {
@@ -329,15 +348,10 @@ img {
   font-family: var(--serif);
   font-size: clamp(1.2rem, 2vw, 1.45rem);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
   letter-spacing: -0.01em;
   color: #1a1a1a;
-  transition: transform 0.35s ease;
   overflow: visible;
-}
-
-.about-screen.is-active .lede {
-  transform: translateY(-1px);
 }
 
 .about-copy p:last-child {
@@ -1925,6 +1939,7 @@ img {
     opacity: 1;
     transform: none;
     transition: none;
+    animation: none;
   }
 
   .connect::before,
