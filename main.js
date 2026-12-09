@@ -133,32 +133,56 @@ if (aboutScreen) {
 
 const experienceSection = document.getElementById("experience");
 if (experienceSection) {
-  const revealExperience = () => {
+  const experienceCards = [
+    ...experienceSection.querySelectorAll(".exp-card.reveal"),
+  ];
+
+  const revealExperienceHead = () => {
     experienceSection.classList.add("is-inview");
-    experienceSection.querySelectorAll(".exp-card.reveal").forEach((card) => {
-      card.classList.add("is-visible");
-    });
+  };
+
+  const revealAllExperienceCards = () => {
+    revealExperienceHead();
+    experienceCards.forEach((card) => card.classList.add("is-visible"));
   };
 
   if (reduceMotion || location.hash === "#experience") {
-    revealExperience();
+    revealAllExperienceCards();
   } else {
-    const experienceIo = new IntersectionObserver(
+    const headIo = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          revealExperience();
-          experienceIo.unobserve(entry.target);
+          revealExperienceHead();
+          headIo.unobserve(entry.target);
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" }
     );
-    experienceIo.observe(experienceSection);
+    headIo.observe(experienceSection);
+
+    const cardIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          cardIo.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.22, rootMargin: "0px 0px -10% 0px" }
+    );
+    experienceCards.forEach((card, index) => {
+      card.style.setProperty("--reveal-delay", `${Math.min(index, 3) * 70}ms`);
+      cardIo.observe(card);
+    });
   }
 
   window.addEventListener("hashchange", () => {
     if (location.hash === "#experience") {
-      window.setTimeout(revealExperience, reduceMotion ? 0 : 180);
+      window.setTimeout(
+        revealAllExperienceCards,
+        reduceMotion ? 0 : 180
+      );
     }
   });
 }

@@ -290,11 +290,10 @@ img {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tan-deep);
-  transition: letter-spacing 0.35s ease, color 0.3s ease;
+  transition: color 0.3s ease, opacity 0.3s ease;
 }
 
 .about-screen.is-active .about-kicker {
-  letter-spacing: 0.2em;
   color: #967f59;
 }
 
@@ -305,11 +304,6 @@ img {
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.025em;
-  transition: letter-spacing 0.35s ease;
-}
-
-.about-screen.is-active .about h2 {
-  letter-spacing: -0.015em;
 }
 
 .about-copy {
@@ -357,7 +351,8 @@ img {
     border-color 0.3s ease;
 }
 
-.about blockquote:hover {
+.about-screen.is-inview .about blockquote:hover,
+.about-screen.is-inview .about blockquote:focus-within {
   transform: translateY(-3px);
   border-top-color: rgba(168, 146, 111, 0.7);
 }
@@ -481,11 +476,7 @@ img {
 .experience-head .experience-kicker {
   margin-bottom: 0.55rem;
   color: var(--tan);
-  transition: letter-spacing 0.35s ease, color 0.3s ease;
-}
-
-.experience.is-inview .experience-kicker {
-  letter-spacing: 0.18em;
+  transition: color 0.3s ease, opacity 0.3s ease;
 }
 
 .experience > h2,
@@ -512,22 +503,11 @@ img {
 
 .experience .exp-card.reveal {
   --reveal-delay: 0ms;
-}
-
-.experience.is-inview .exp-card.reveal:nth-of-type(1) {
-  transition-delay: 0.08s;
-}
-
-.experience.is-inview .exp-card.reveal:nth-of-type(2) {
-  transition-delay: 0.16s;
-}
-
-.experience.is-inview .exp-card.reveal:nth-of-type(3) {
-  transition-delay: 0.24s;
-}
-
-.experience.is-inview .exp-card.reveal:nth-of-type(4) {
-  transition-delay: 0.32s;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.4s ease;
 }
 
 .exp-card {
@@ -543,16 +523,21 @@ img {
   background: linear-gradient(145deg, #1d1d1d 0%, #151515 100%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 1rem;
+  cursor: default;
   transition:
     border-color 0.35s ease,
     transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.4s ease;
 }
 
+.experience .exp-card.reveal.is-visible:hover,
+.experience .exp-card.reveal.is-visible:focus-within {
+  transform: translateY(-4px);
+}
+
 .exp-card:hover,
 .exp-card:focus-within {
   border-color: rgba(197, 179, 150, 0.45);
-  transform: translateY(-4px);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
@@ -596,13 +581,12 @@ img {
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--tan);
-  transition: color 0.3s ease, letter-spacing 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .exp-card:hover .exp-role,
 .exp-card:focus-within .exp-role {
   color: #d6c4a6;
-  letter-spacing: 0.04em;
 }
 
 .exp-copy {
