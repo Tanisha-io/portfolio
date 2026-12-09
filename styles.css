@@ -228,16 +228,17 @@ img {
 
 .about {
   display: grid;
-  grid-template-columns: minmax(10rem, 0.9fr) minmax(0, 1.3fr);
-  gap: 1.1rem 3.75rem;
+  grid-template-columns: minmax(11rem, 0.75fr) minmax(0, 1fr);
+  gap: 1.1rem clamp(1.5rem, 4vw, 3rem);
   flex: 0 0 auto;
   align-content: center;
   align-items: start;
   min-height: min(52vh, 34rem);
   min-width: 0;
-  width: 100%;
+  width: min(1120px, 100%);
+  margin-inline: auto;
   box-sizing: border-box;
-  padding: clamp(2.25rem, 5.5vh, 3.75rem) clamp(1.5rem, 6vw, 5rem) clamp(1.75rem, 4vh, 2.6rem);
+  padding: clamp(2.25rem, 5.5vh, 3.75rem) clamp(1.5rem, 5vw, 3.5rem) clamp(1.75rem, 4vh, 2.6rem);
   background: var(--white);
   color: var(--ink);
   overflow: visible;
@@ -334,14 +335,12 @@ img {
 }
 
 .about-copy {
-  max-width: min(36rem, 100%);
+  max-width: 36rem;
   min-width: 0;
   width: 100%;
-  justify-self: end;
+  justify-self: stretch;
   text-align: left;
-  padding-right: 0.15rem;
   overflow-wrap: break-word;
-  hyphens: manual;
 }
 
 .lede {
@@ -366,13 +365,15 @@ img {
   position: relative;
   grid-column: 1 / -1;
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 0.35rem;
-  margin: 1.75rem auto 0;
+  width: 100%;
   max-width: 42rem;
-  padding: 1.1rem 1.25rem 0;
+  margin: 1.75rem 0 0;
+  padding: 1.1rem 0 0.35rem;
   border-top: 1px solid rgba(168, 146, 111, 0.35);
-  text-align: center;
+  text-align: left;
+  overflow: visible;
   cursor: default;
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
